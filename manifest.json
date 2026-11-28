@@ -4074,8 +4074,38 @@
    "cycle": 300480,
    "created": "2026-11-28T23:17:52",
    "signature": "b69bf0cb5946ad610919f087aeade881c58bbc77f6abedefe5bfcb7f0e8ea16f"
+  },
+  "mycelium_seed_300600_20261128_171952.png": {
+   "cycle": 300600,
+   "created": "2026-11-28T23:19:52",
+   "signature": "eec26c8bba581988519059badfb477489724863e0f68da1e5bd73819732ccb37"
+  },
+  "mycelium_seed_300720_20261128_172152.png": {
+   "cycle": 300720,
+   "created": "2026-11-28T23:21:53",
+   "signature": "a13930e403aef650b18ad942ed3e3eaf04f61f4e6c441b3fbae14511e726f46b"
+  },
+  "mycelium_seed_300840_20261128_172354.png": {
+   "cycle": 300840,
+   "created": "2026-11-28T23:23:54",
+   "signature": "d6148ac5ab7a526797c83db2a4150aeaf5ea79b36a24cf06037e8cf4b48d9cec"
+  },
+  "mycelium_seed_300960_20261128_172555.png": {
+   "cycle": 300960,
+   "created": "2026-11-28T23:25:55",
+   "signature": "e35ff8386d423f7309e5e64ea0d9ad95c939224622207c661c57e03acd653f78"
+  },
+  "mycelium_seed_301080_20261128_172755.png": {
+   "cycle": 301080,
+   "created": "2026-11-28T23:27:56",
+   "signature": "4675d118c52927073199e928212ca2e0d084bd0ccd095396f9fddcde809ebaa0"
+  },
+  "mycelium_seed_301200_20261128_172956.png": {
+   "cycle": 301200,
+   "created": "2026-11-28T23:29:57",
+   "signature": "e80d2fa0001f7356697c1dfab2a0c44e2efb6fa2d009f7c23aa467ec2801e28d"
   }
  },
- "count": 815,
- "chain": "b69bf0cb5946ad610919f087aeade881c58bbc77f6abedefe5bfcb7f0e8ea16f"
+ "count": 821,
+ "chain": "e80d2fa0001f7356697c1dfab2a0c44e2efb6fa2d009f7c23aa467ec2801e28d"
 }
