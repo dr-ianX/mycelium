@@ -267,7 +267,7 @@ async function suiteTick(){
     document.getElementById('suiteCard').style.display='';
     const row=i=>`<tr><td>${i.url&&i.on?`<a href="${i.url}" target="_blank">${i.label}</a>`:i.label}</td>
        <td class="${i.on?'on':'off'}">${i.on?'ON':'OFF'}</td>
-       <td>${i.on?'':`<button class="btn" onclick="launch('${i.name}',this)">iniciar</button>`}</td></tr>`;
+       <td>${i.on?'':`<button class="btn" data-launch="${i.name}">iniciar</button>`}</td></tr>`;
     const hdr=t=>`<tr><td colspan="3" style="color:var(--dim);font-size:8.5px;
       letter-spacing:.25em;padding-top:8px;text-transform:uppercase">${t}</td></tr>`;
     document.getElementById('suite').innerHTML=
@@ -284,7 +284,11 @@ async function launch(name,btn){
   }catch(e){if(btn)btn.disabled=false}
   setTimeout(suiteTick,3000);
 }
-document.getElementById('btnSuite').onclick=e=>launch('suite',e.target);
+document.getElementById('btnSuite').addEventListener('click',e=>launch('suite',e.target));
+document.getElementById('suite').addEventListener('click',e=>{
+  const b=e.target.closest('[data-launch]');
+  if(b)launch(b.dataset.launch,b);
+});
 suiteTick();setInterval(suiteTick,15000);
 tick();setInterval(tick,3000);
 </script></body></html>
