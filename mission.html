@@ -69,6 +69,11 @@ a{color:var(--teal)}
   <div class="pill"><span class="dot" id="alive"></span><span id="alivetxt">—</span></div>
 </div>
 <div class="wrap">
+  <div class="card wide">
+    <h2>consola de control — clava un parametro y el organismo compone a tu alrededor</h2>
+    <div class="deck" id="deck"></div>
+    <div class="decknote">arrastra vertical · rueda = fino · click en el led = soltar pin</div>
+  </div>
   <div class="card" style="grid-row:span 2">
     <h2>organismo en vivo</h2>
     <img id="feed" src="/latest.png">
@@ -114,6 +119,89 @@ function bars(el,obj,labels){
       <span class="bv">${v.toFixed(2)}</span></div>`;
   }).join('');
 }
+
+const PINS=[
+ {pin:'tempo',label:'tempo',min:40,max:220,def:120},
+ {pin:'brightness',label:'brillo',min:0,max:1,def:0.5},
+ {pin:'density',label:'densidad',min:0,max:1,def:0.5},
+ {pin:'arousal',label:'arousal',min:0,max:1,def:0.5},
+ {pin:'root',label:'raiz hz',min:20,max:300,def:72}];
+const knobs={};
+function buildDeck(){
+  const deck=document.getElementById('deck');
+  deck.innerHTML=PINS.map(p=>
+   '<div class="knob" data-pin="'+p.pin+'">'+
+    '<svg viewBox="0 0 76 76"><g transform="rotate(135 38 38)">'+
+    '<circle class="trk" cx="38" cy="38" r="30" stroke-dasharray="141.4 999"/>'+
+    '<circle class="arc" cx="38" cy="38" r="30" stroke-dasharray="0 999"/></g>'+
+    '<line class="ptr" x1="38" y1="38" x2="38" y2="14"/></svg>'+
+    '<div class="kv">—</div><div class="kl">'+p.label+'</div>'+
+    '<div class="pinled"></div><div class="pinhint">org</div></div>').join('');
+  document.querySelectorAll('.knob').forEach(el=>{
+    const cfg=PINS.find(p=>p.pin===el.dataset.pin);
+    const k={el,cfg,val:cfg.def,pinned:false};
+    knobs[cfg.pin]=k;
+    const arc=el.querySelector('.arc'),ptr=el.querySelector('.ptr'),
+          kv=el.querySelector('.kv'),hint=el.querySelector('.pinhint'),
+          svg=el.querySelector('svg');
+    const SPAN=141.4;
+    const fmt=v=>(cfg.pin==='root'||cfg.pin==='tempo')?v.toFixed(0):v.toFixed(2);
+    k.render=function(){
+      const f=Math.max(0,Math.min(1,(k.val-cfg.min)/(cfg.max-cfg.min)));
+      arc.style.strokeDasharray=(f*SPAN)+' 999';
+      ptr.style.transform='rotate('+(-135+270*f)+'deg)';
+      kv.textContent=fmt(k.val);
+      el.classList.toggle('pinned',k.pinned);
+      hint.textContent=k.pinned?'pin':'org';
+    };
+    let postT=null;
+    function post(on){
+      clearTimeout(postT);
+      postT=setTimeout(()=>{
+        fetch('/api/control',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'setPin',params:{name:cfg.pin,on:on,value:k.val}})}).catch(()=>{});
+      },110);
+    }
+    k.push=post;
+    k.set=function(v){k.val=Math.max(cfg.min,Math.min(cfg.max,v));k.render()};
+    let dragging=false,lastY=0;
+    svg.addEventListener('pointerdown',e=>{
+      dragging=true;lastY=e.clientY;svg.setPointerCapture(e.pointerId);e.preventDefault();
+    });
+    svg.addEventListener('pointermove',e=>{
+      if(!dragging)return;
+      const dy=lastY-e.clientY;lastY=e.clientY;
+      const range=cfg.max-cfg.min;
+      k.set(k.val+dy*range/160);
+      if(!k.pinned){k.pinned=true;k.render()}
+      post(true);
+    });
+    svg.addEventListener('pointerup',()=>{dragging=false});
+    svg.addEventListener('wheel',e=>{
+      e.preventDefault();
+      const range=cfg.max-cfg.min;
+      k.set(k.val+(e.deltaY<0?1:-1)*range*0.012);
+      if(!k.pinned){k.pinned=true;k.render()}
+      post(true);
+    },{passive:false});
+    el.querySelector('.pinled').addEventListener('click',()=>{
+      k.pinned=false;k.render();post(false);
+    });
+    k.render();
+  });
+}
+async function syncPins(){
+  try{
+    const r=await fetch('/api/pins?v='+Date.now());
+    if(!r.ok)return;
+    const pins=await r.json();
+    for(const pin in knobs){
+      const k=knobs[pin],st=pins[pin];
+      if(st&&st.on){k.pinned=true;k.val=st.value;k.render()}
+    }
+  }catch(e){}
+}
+buildDeck();syncPins();setInterval(syncPins,5000);
 async function tick(){
   let s;try{s=await(await fetch('status.json?v='+Date.now())).json()}catch(e){return}
   const a=s.meta,cy=s.cycle;
@@ -163,6 +251,13 @@ async function tick(){
       `<tr><td>${k}</td><td class="${v?'on':'off'}">${v?'ON':'OFF'}</td></tr>`).join('');
   document.getElementById('thumbs').innerHTML=
     s.recent.map(n=>`<a href="art/${n}" target="_blank"><img src="art/${n}" loading="lazy"></a>`).join('');
+  if(s.expr&&window.knobs){
+    if(!knobs.tempo.pinned&&s.expr.tempo)knobs.tempo.set(s.expr.tempo);
+    if(!knobs.brightness.pinned&&s.expr.timbreBrightness!=null)knobs.brightness.set(s.expr.timbreBrightness);
+    if(!knobs.density.pinned&&s.expr.harmonicDensity!=null)knobs.density.set(s.expr.harmonicDensity);
+    if(!knobs.arousal.pinned&&a.arousal!=null)knobs.arousal.set(a.arousal);
+    if(!knobs.root.pinned&&a.rootHz)knobs.root.set(a.rootHz);
+  }
 }
 async function suiteTick(){
   try{
