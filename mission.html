@@ -58,6 +58,24 @@ td .btn{padding:2px 8px;font-size:8.5px}
 footer{text-align:center;color:#333c4e;font-size:9px;letter-spacing:.2em;padding:14px}
 a{color:var(--teal)}
 @media(max-width:1000px){.wrap{grid-template-columns:1fr}}
+/* control deck */
+.deck{display:flex;gap:8px;justify-content:space-around;flex-wrap:wrap;padding:6px 4px 2px}
+.knob{width:104px;text-align:center;user-select:none;padding:8px 4px 10px;border-radius:10px;transition:background .2s}
+.knob:hover{background:rgba(20,224,200,.04)}
+.knob svg{width:76px;height:76px;display:block;margin:0 auto;cursor:ns-resize}
+.knob .trk{fill:none;stroke:#131a29;stroke-width:5;stroke-linecap:round}
+.knob .arc{fill:none;stroke:var(--teal);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(20,224,200,.7));transition:stroke .3s}
+.knob .ptr{stroke:#c8cfdd;stroke-width:2.5;stroke-linecap:round;transform-origin:38px 38px;transition:transform .05s linear}
+.knob.pinned .arc{stroke:var(--red);filter:drop-shadow(0 0 6px rgba(255,34,68,.85))}
+.knob.pinned .ptr{stroke:#ffb3c0}
+.kv{font-size:14px;font-weight:600;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums}
+.kl{font-size:8px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;margin-top:1px}
+.pinled{width:7px;height:7px;border-radius:50%;background:#1c2434;margin:6px auto 0;cursor:pointer;transition:all .25s;border:1px solid #2a3448}
+.pinled:hover{border-color:var(--red)}
+.knob.pinned .pinled{background:var(--red);box-shadow:0 0 8px var(--red);border-color:var(--red)}
+.pinhint{font-size:7.5px;color:#39445c;letter-spacing:.18em;text-transform:uppercase;margin-top:3px}
+.decknote{font-size:8.5px;color:#39445c;letter-spacing:.12em;text-align:right;padding:2px 8px 0}
+
 </style></head><body>
 <div class="top">
   <div class="brand">MYCELIUM · MISSION CONTROL</div>
